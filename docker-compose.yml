@@ -1,0 +1,54 @@
+# docker-compose.yml
+services:
+  # The Python Backend Service
+  backend:
+    build: ./backend
+    container_name: onboardai_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ~/.aws:/root/.aws:ro
+    environment:
+      # Database
+      - DATABASE_URL=postgresql://user:password@db:5432/onboardai_db
+      # AWS Bedrock Credentials - MUST be passed to container
+      - AWS_REGION=us-east-2
+      - BEDROCK_MODEL_ID=us.anthropic.claude-3-7-sonnet-20250219-v1:0
+    depends_on:
+      - db
+
+  # The React Frontend Service
+  frontend:
+    build: ./frontend
+    container_name: onboardai_frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  # The PostgreSQL Database Service
+  db:
+    image: postgres:15-alpine
+    container_name: onboardai_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=onboardai_db
+
+  # The Redis Caching Service
+  cache:
+    image: redis:7-alpine
+    container_name: onboardai_cache
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
