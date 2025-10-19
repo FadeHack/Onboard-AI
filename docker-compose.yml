@@ -2,35 +2,40 @@
 services:
   # The Python Backend Service
   backend:
-    build: ./backend  # Tells Docker to build an image from the 'backend' folder
+    build: ./backend
     container_name: onboardai_backend
     ports:
-      - "8000:8000"  # Exposes the container's port 8000 to your machine's port 8000
+      - "8000:8000"
     volumes:
-      - ./backend:/app # Mounts the local 'backend' folder into the container for live code reloading
+      - ./backend:/app
+      - ~/.aws:/root/.aws:ro
     environment:
+      # Database
       - DATABASE_URL=postgresql://user:password@db:5432/onboardai_db
+      # AWS Bedrock Credentials - MUST be passed to container
+      - AWS_REGION=us-east-2
+      - BEDROCK_MODEL_ID=us.anthropic.claude-3-7-sonnet-20250219-v1:0
     depends_on:
-      - db # Ensures the database is started before the backend
+      - db
 
   # The React Frontend Service
   frontend:
-    build: ./frontend # Tells Docker to build an image from the 'frontend' folder
+    build: ./frontend
     container_name: onboardai_frontend
     ports:
-      - "5173:5173" # Exposes the Vite dev server port
+      - "5173:5173"
     volumes:
-      - ./frontend:/app # Mounts for live code reloading
-      - /app/node_modules # Important: Prevents local node_modules from overwriting container's
+      - ./frontend:/app
+      - /app/node_modules
     depends_on:
       - backend
 
   # The PostgreSQL Database Service
   db:
-    image: postgres:15-alpine # Uses an official, lightweight PostgreSQL image
+    image: postgres:15-alpine
     container_name: onboardai_db
     volumes:
-      - postgres_data:/var/lib/postgresql/data/ # Persists database data across restarts
+      - postgres_data:/var/lib/postgresql/data/
     ports:
       - "5432:5432"
     environment:
@@ -40,10 +45,10 @@ services:
 
   # The Redis Caching Service
   cache:
-    image: redis:7-alpine # Uses an official, lightweight Redis image
+    image: redis:7-alpine
     container_name: onboardai_cache
     ports:
       - "6379:6379"
 
 volumes:
-  postgres_data: # Defines the named volume for data persistence
+  postgres_data:

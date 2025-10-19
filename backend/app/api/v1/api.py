@@ -1,12 +1,10 @@
 # backend/app/api/v1/api.py
 from fastapi import APIRouter
-
-from app.api.v1.endpoints import workflows # Add other endpoints here later
+from app.api.v1.endpoints import workflows, auth, employees, me, agent
 
 api_router = APIRouter()
-
-# Include the workflows router with a prefix and tags
-# All routes in workflows.py will now be accessible under /api/v1/workflows
-api_router.include_router(workflows.router, prefix="/workflows", tags=["Workflows"])
-
-# You will add other routers here for auth, employees, etc.
+api_router.include_router(auth.router, prefix="/auth", tags=["Auth"])
+api_router.include_router(me.router, prefix="/me", tags=["Me (Employee)"])
+api_router.include_router(workflows.router, prefix="/workflows", tags=["Workflows (Admin)"])
+api_router.include_router(employees.router, prefix="/employees", tags=["Employees (Admin)"])
+api_router.include_router(agent.router, prefix="/agent", tags=["Agent (Employee)"]) 

@@ -9,3 +9,20 @@ pydantic-settings
 sqlalchemy
 psycopg2-binary
 alembic
+
+passlib[bcrypt]
+bcrypt<4.0.0    
+python-jose[cryptography]
+python-multipart
+pydantic[email]
+
+# LangChain and AI
+langchain
+langchain-community
+langchain-core
+langchainhub
+langchain-aws
+boto3
+
+# LangGraph for agents
+langgraph
