@@ -12,6 +12,9 @@ from app.crud import crud_employee, crud_employee_task
 from app.models import user as user_model
 from app.schemas import employee as employee_schema
 
+from app.tasks.email_tasks import send_welcome_email
+import logging 
+
 router = APIRouter()
 
 @router.post("/", response_model=employee_schema.Employee, status_code=status.HTTP_201_CREATED)
@@ -28,6 +31,8 @@ def create_employee(
     if employee:
         raise HTTPException(status_code=400, detail="The employee with this email already exists.")
     
+    plain_password = employee_in.password
+    
     # Create the employee first
     employee = crud_employee.create_employee(db=db, employee=employee_in)
 
@@ -35,6 +40,19 @@ def create_employee(
     crud_employee_task.assign_workflow_to_employee(
         db=db, employee_id=employee.id, workflow_id=employee_in.workflow_id
     )
+    
+    try:
+        print("Attempting to dispatch send_welcome_email task...")
+        send_welcome_email.delay(
+            employee_email=employee.email,
+            employee_name=employee.full_name,
+            temp_password=plain_password
+        )
+        print("Task dispatched successfully.")
+    except Exception as e:
+        # If there's any issue connecting to Redis, it will be caught here.
+        print(f"!!! FAILED to dispatch task. Error: {e}")
+        logging.exception("Celery dispatch error:")
     
     return employee
 

@@ -8,7 +8,10 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      - ./backend/gcp_creds:/app/gcp_creds
       - ~/.aws:/root/.aws:ro
+    env_file:
+      - ./backend/.env
     environment:
       # Database
       - DATABASE_URL=postgresql://user:password@db:5432/onboardai_db
@@ -17,7 +20,26 @@ services:
       - BEDROCK_MODEL_ID=us.anthropic.claude-3-7-sonnet-20250219-v1:0
     depends_on:
       - db
+      - cache
 
+  worker:
+    build: ./backend
+    container_name: onboardai_worker
+    # This command starts the Celery worker instead of the FastAPI server
+    command: celery -A app.core.celery_app.celery_app worker -l info -Q main-queue
+    volumes:
+      - ./backend:/app
+      - ~/.aws:/root/.aws:ro
+    # The worker needs the exact same environment variables as the backend
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/onboardai_db
+      - AWS_REGION=us-east-2
+      - BEDROCK_MODEL_ID=us.anthropic.claude-3-7-sonnet-20250219-v1:0
+    depends_on:
+      - db # The worker might need the DB
+      - cache # The worker definitely needs the broker
   # The React Frontend Service
   frontend:
     build: ./frontend

@@ -26,3 +26,11 @@ boto3
 
 # LangGraph for agents
 langgraph
+
+
+# Google API
+google-api-python-client
+google-auth-oauthlib
+
+celery
+redis

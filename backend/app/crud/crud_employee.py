@@ -14,13 +14,12 @@ def get_employees(db: Session, skip: int = 0, limit: int = 100):
     return db.query(Employee).offset(skip).limit(limit).all()
 
 def create_employee(db: Session, employee: EmployeeCreate) -> Employee:
+    # Create a dictionary from the input schema
     employee_data = employee.model_dump()
-    employee_data.pop("workflow_id", None)
-    
-    # Hash the password
     password = employee_data.pop("password")
     employee_data["hashed_password"] = get_password_hash(password)
 
+    # The employee_data dictionary now correctly contains the workflow_id
     db_employee = Employee(**employee_data)
     
     db.add(db_employee)

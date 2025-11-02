@@ -5,6 +5,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.api import api_router
 from app.core.config import settings
 
+from app.tasks import email_tasks
+
+
 # Create the main FastAPI application instance
 app = FastAPI(title="OnboardAI")
 
