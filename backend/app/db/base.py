@@ -4,4 +4,5 @@ from app.models.user import User
 from app.models.workflow import Workflow
 from app.models.task import Task
 from app.models.employee import Employee
-from app.models.employee_task import EmployeeTask 
+from app.models.employee_task import EmployeeTask
+from app.models.provisioned_account import ProvisionedAccount

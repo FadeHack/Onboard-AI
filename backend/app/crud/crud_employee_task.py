@@ -35,3 +35,29 @@ def get_employee_tasks(db: Session, *, employee_id: int):
         .options(joinedload(EmployeeTask.task))
         .all()
     )
+
+def update_employee_task_status_by_name(
+    db: Session, *, employee_id: int, task_name: str, is_completed: bool
+) -> EmployeeTask | None:
+    """
+    Finds a task for an employee by its name and updates its completion status.
+    Uses a case-insensitive search for the task name.
+    """
+    # Join EmployeeTask with Task to filter by task.name
+    employee_task = (
+        db.query(EmployeeTask)
+        .join(Task)
+        .filter(
+            EmployeeTask.employee_id == employee_id,
+            Task.name.ilike(f"%{task_name}%") # Case-insensitive partial match
+        )
+        .first()
+    )
+
+    if employee_task:
+        employee_task.is_completed = is_completed
+        db.commit()
+        db.refresh(employee_task)
+        return employee_task
+    
+    return None

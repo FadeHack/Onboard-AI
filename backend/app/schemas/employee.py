@@ -7,6 +7,8 @@ class EmployeeBase(BaseModel):
     email: EmailStr
     role: str | None = None
     start_date: date | None = None
+    manager_name: str | None = None 
+    manager_email: EmailStr | None = None 
 
 class EmployeeCreate(EmployeeBase):
     password: str
