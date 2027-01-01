@@ -1,8 +1,10 @@
 # OnboardAI 🤖✨
 
-**OnboardAI** is an intelligent, agentic AI platform designed to automate and revolutionize the employee onboarding experience. It acts as a 24/7 personal guide for new hires and an autonomous assistant for HR and IT, handling everything from account provisioning and meeting scheduling to answering policy questions in real-time.
+![Two OnboardAI screens: a new hire's portal with their task list and the AI assistant, and an admin's engineering onboarding workflow.](docs/images/overview.webp)
 
-Built for a hackathon, this project demonstrates a full-stack, production-ready architecture featuring a FastAPI backend, a React/TypeScript frontend, and a powerful AI agent powered by AWS Bedrock.
+**OnboardAI** is an intelligent, agentic AI platform designed to automate and revolutionize the employee onboarding experience. It acts as a 24/7 personal guide for new hires and an autonomous assistant for HR and IT, handling everything from (simulated) account provisioning to meeting scheduling and task tracking.
+
+Built for a hackathon, this project demonstrates a full-stack architecture featuring a FastAPI backend, a React/TypeScript frontend, and a powerful AI agent powered by AWS Bedrock.
 
 ## ✨ Key Features
 
@@ -26,7 +28,7 @@ Built for a hackathon, this project demonstrates a full-stack, production-ready 
 | ----------------- | ----------------------------------------------------------------------- |
 | **Frontend**      | `React`, `TypeScript`, `Vite`, `Tailwind CSS`, `shadcn/ui`, `Zustand`     |
 | **Backend**       | `Python`, `FastAPI`, `SQLAlchemy`, `Pydantic`                           |
-| **AI Agent**      | `LangChain`, `AWS Bedrock (Claude 3 Sonnet)`, `LangGraph`                 |
+| **AI Agent**      | `LangChain`, `AWS Bedrock (Claude 3.7 Sonnet)`, `LangGraph`                 |
 | **Database**      | `PostgreSQL`, `Alembic` (for migrations)                                |
 | **Task Queue**    | `Celery`, `Redis` (as Broker & Backend)                                 |
 | **Integrations**  | `Google Calendar API`, `SMTP` (for email)                               |
@@ -105,7 +107,7 @@ The application uses `.env` files for configuration.
 
         # Celery
         CELERY_BROKER_URL=redis://cache:6379/0
-        CELERY_RESULT_BACKEND=redis://cache:6-379/0
+        CELERY_RESULT_BACKEND=redis://cache:6379/0
 
         # --- FILL IN YOUR EMAIL SETTINGS ---
         SMTP_HOST=your_smtp_host
